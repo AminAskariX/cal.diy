@@ -61,6 +61,8 @@ export const DatePicker = ({
   event,
   slots = {},
   isLoading,
+  isScheduleError,
+  isPlaceholderData,
   classNames,
   scrollToTimeSlots,
   showNoAvailabilityDialog,
@@ -78,6 +80,8 @@ export const DatePicker = ({
   };
   slots?: Slots;
   isLoading?: boolean;
+  isScheduleError?: boolean;
+  isPlaceholderData?: boolean;
   classNames?: DatePickerClassNames;
   scrollToTimeSlots?: () => void;
   showNoAvailabilityDialog?: boolean;
@@ -98,15 +102,15 @@ export const DatePicker = ({
   const slotsViewOnSmallScreen = useSlotsViewOnSmallScreen();
   const { timezone } = useBookerTime();
   const today = (timezone ? dayjs().tz(timezone) : dayjs()).format("YYYY-MM-DD");
-  // Read the browser-only experiment flag after mount to keep SSR and hydration identical.
-  const [persianExperiment, setPersianExperiment] = useState<boolean | null>(null);
+  // Read the browser-only calendar preference after mount to keep SSR and hydration identical.
+  const [persianCalendarPreference, setPersianCalendarPreference] = useState<boolean | null>(null);
   useEffect(() => {
-    setPersianExperiment(getQueryParam("cal.calendar") === "persian");
+    setPersianCalendarPreference(getQueryParam("cal.calendar") === "persian");
   }, []);
   const canChooseCalendar = isPersianLocale(i18n.language) && ["month_view", "mobile"].includes(layout);
-  const persianMode = canChooseCalendar && persianExperiment === true;
+  const persianMode = canChooseCalendar && persianCalendarPreference === true;
   const toggleCalendar = (usePersian: boolean) => {
-    if (usePersian === persianExperiment) return;
+    if (usePersian === persianCalendarPreference) return;
     if (canUpdateUrl) {
       updateQueryParam("cal.calendar", usePersian ? "persian" : "gregorian");
       removeQueryParam("cal.persianMonth");
@@ -117,12 +121,12 @@ export const DatePicker = ({
     } else {
       setPersianCalendarMonth(null, true);
     }
-    setPersianExperiment(usePersian);
+    setPersianCalendarPreference(usePersian);
   };
   const calendarChoice = canChooseCalendar && (
     <div role="group" aria-label="نوع تقویم" dir="rtl" className="mb-3 flex flex-wrap items-center gap-1 text-xs">
       <button type="button" aria-pressed={persianMode} onClick={() => toggleCalendar(true)} className={`rounded-md border px-3 py-1.5 ${persianMode ? "border-default bg-emphasis text-emphasis" : "border-transparent text-subtle"}`}>
-        شمسی (آزمایشی)
+        شمسی
       </button>
       <button type="button" aria-pressed={!persianMode} onClick={() => toggleCalendar(false)} className={`rounded-md border px-3 py-1.5 ${!persianMode ? "border-default bg-emphasis text-emphasis" : "border-transparent text-subtle"}`}>
         میلادی / دوگانه
@@ -131,7 +135,7 @@ export const DatePicker = ({
   );
 
   useEffect(() => {
-    if (persianExperiment === null) return;
+    if (persianCalendarPreference === null) return;
     if (!persianMode) {
       if (persianCalendarMonth) setPersianCalendarMonth(null);
       return;
@@ -141,7 +145,7 @@ export const DatePicker = ({
         month, selectedDate, today, explicitAnchor: getQueryParam("cal.persianMonth"),
       }));
     }
-  }, [persianExperiment, persianMode, persianCalendarMonth, month, selectedDate, today, setPersianCalendarMonth]);
+  }, [persianCalendarPreference, persianMode, persianCalendarMonth, month, selectedDate, today, setPersianCalendarMonth]);
 
   const onMonthChange = (date: Dayjs) => {
     setMonth(date.format("YYYY-MM"));
@@ -160,7 +164,7 @@ export const DatePicker = ({
     onMonthChange,
     isLoading: isLoading ?? true,
   });
-  if ((!canChooseCalendar || persianExperiment !== null) && !persianMode) moveToNextMonthOnNoAvailability();
+  if ((!canChooseCalendar || persianCalendarPreference !== null) && !persianMode) moveToNextMonthOnNoAvailability();
 
   // Determine if this is a compact sidebar view based on layout
   const isCompact = layout !== "month_view" && layout !== "mobile";
@@ -181,7 +185,7 @@ export const DatePicker = ({
       periodCountCalendarDays: event.data.periodCountCalendarDays,
     }),
   };
-  if (canChooseCalendar && persianExperiment === null) {
+  if (canChooseCalendar && persianCalendarPreference === null) {
     return <p role="status" className="text-subtle text-sm">{t("loading")}</p>;
   }
   if (persianMode) {
@@ -195,8 +199,9 @@ export const DatePicker = ({
         anchor={anchor}
         today={today}
         selectedDate={selectedDate}
-        slots={persianCalendarMonth ? slots : undefined}
-        isLoading={!persianCalendarMonth || isLoading}
+        slots={persianCalendarMonth && !isPlaceholderData && !isScheduleError ? slots : undefined}
+        isLoading={!persianCalendarMonth || isLoading || isPlaceholderData}
+        isError={isScheduleError}
         classNames={classNames}
         onNavigate={(date) => setPersianCalendarMonth(date, true)}
         onSelect={(date) => {
