@@ -1,13 +1,18 @@
+import { useEffect } from "react";
 import { shallow } from "zustand/shallow";
 
 import type { Dayjs } from "@calcom/dayjs";
 import dayjs from "@calcom/dayjs";
 import { useBookerStoreContext } from "@calcom/features/bookings/Booker/BookerStoreProvider";
+import { useBookerTime } from "@calcom/features/bookings/Booker/hooks/useBookerTime";
+import { getQueryParam } from "@calcom/features/bookings/Booker/utils/query-param";
 import type { DatePickerClassNames } from "@calcom/features/bookings/Booker/types";
 import { DatePicker as DatePickerComponent } from "@calcom/features/calendars/components/DatePicker";
 import { useNonEmptyScheduleDays } from "@calcom/web/modules/schedules/hooks/useNonEmptyScheduleDays";
 import { weekdayToWeekIndex } from "@calcom/lib/dayjs";
 import { useLocale } from "@calcom/lib/hooks/useLocale";
+import { isPersianLocale, resolvePersianBookingMonth } from "@calcom/lib/persianCalendar";
+import { PersianBookingCalendar } from "./PersianBookingCalendar";
 import type { User } from "@calcom/prisma/client";
 import type { PeriodData } from "@calcom/types/Event";
 import { useSlotsViewOnSmallScreen } from "@calcom/embed-core/embed-iframe";
@@ -79,17 +84,33 @@ export const DatePicker = ({
   onDateChange?: () => void;
 }) => {
   const { i18n } = useLocale();
-  const [month, selectedDate, layout] = useBookerStoreContext(
-    (state) => [state.month, state.selectedDate, state.layout],
+  const [month, selectedDate, layout, persianCalendarMonth] = useBookerStoreContext(
+    (state) => [state.month, state.selectedDate, state.layout, state.persianCalendarMonth],
     shallow
   );
 
-  const [setSelectedDate, setMonth, setDayCount] = useBookerStoreContext(
-    (state) => [state.setSelectedDate, state.setMonth, state.setDayCount],
+  const [setSelectedDate, setMonth, setDayCount, setPersianCalendarMonth] = useBookerStoreContext(
+    (state) => [state.setSelectedDate, state.setMonth, state.setDayCount, state.setPersianCalendarMonth],
     shallow
   );
 
   const slotsViewOnSmallScreen = useSlotsViewOnSmallScreen();
+  const { timezone } = useBookerTime();
+  const today = (timezone ? dayjs().tz(timezone) : dayjs()).format("YYYY-MM-DD");
+  const persianMode = isPersianLocale(i18n.language) && getQueryParam("cal.calendar") === "persian" &&
+    ["month_view", "mobile"].includes(layout);
+
+  useEffect(() => {
+    if (!persianMode) {
+      if (persianCalendarMonth) setPersianCalendarMonth(null);
+      return;
+    }
+    if (!persianCalendarMonth) {
+      setPersianCalendarMonth(resolvePersianBookingMonth({
+        month, selectedDate, today, explicitAnchor: getQueryParam("cal.persianMonth"),
+      }));
+    }
+  }, [persianMode, persianCalendarMonth, month, selectedDate, today, setPersianCalendarMonth]);
 
   const onMonthChange = (date: Dayjs) => {
     setMonth(date.format("YYYY-MM"));
@@ -108,7 +129,7 @@ export const DatePicker = ({
     onMonthChange,
     isLoading: isLoading ?? true,
   });
-  moveToNextMonthOnNoAvailability();
+  if (!persianMode) moveToNextMonthOnNoAvailability();
 
   // Determine if this is a compact sidebar view based on layout
   const isCompact = layout !== "month_view" && layout !== "mobile";
@@ -129,6 +150,27 @@ export const DatePicker = ({
       periodCountCalendarDays: event.data.periodCountCalendarDays,
     }),
   };
+  if (persianMode) {
+    const anchor = persianCalendarMonth ?? resolvePersianBookingMonth({
+      month, selectedDate, today, explicitAnchor: getQueryParam("cal.persianMonth"),
+    });
+    return (
+      <PersianBookingCalendar
+        anchor={anchor}
+        today={today}
+        selectedDate={selectedDate}
+        slots={persianCalendarMonth ? slots : undefined}
+        isLoading={!persianCalendarMonth || isLoading}
+        classNames={classNames}
+        onNavigate={(date) => setPersianCalendarMonth(date, true)}
+        onSelect={(date) => {
+          setSelectedDate({ date, preventMonthSwitching: true });
+          if (date !== selectedDate) onDateChange?.();
+          scrollToTimeSlots?.();
+        }}
+      />
+    );
+  }
   return (
     <DatePickerComponent
       customClassNames={{
