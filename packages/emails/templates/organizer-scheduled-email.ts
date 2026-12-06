@@ -100,17 +100,18 @@ ${this.t(
 )}
 ${this.t(subtitle)}
 ${extraInfo}
+${isPersianLocale(this.getLocale()) ? this.getFormattedDate() : ""}
 ${getRichDescription(this.calEvent, this.t, true)}
 ${callToAction}
 `.trim();
   }
 
   protected getTimezone(): string {
-    return this.calEvent.organizer.timeZone;
+    return this.teamMember?.timeZone || this.calEvent.organizer.timeZone;
   }
 
   protected getLocale(): string {
-    return this.calEvent.organizer.language.locale;
+    return this.teamMember?.language.locale || this.calEvent.organizer.language.locale;
   }
 
   protected getOrganizerStart(format: string) {
@@ -128,7 +129,7 @@ ${callToAction}
   }
 
   protected getFormattedDate() {
-    const organizerTimeFormat = this.calEvent.organizer.timeFormat || TimeFormat.TWELVE_HOUR;
+    const organizerTimeFormat = this.teamMember?.timeFormat || this.calEvent.organizer.timeFormat || TimeFormat.TWELVE_HOUR;
     if (isPersianLocale(this.getLocale())) {
       return formatPersianMeetingRange(
         this.calEvent.startTime, this.calEvent.endTime, this.getTimezone(),
