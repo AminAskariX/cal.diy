@@ -32,6 +32,8 @@
    <a href="https://contributor-covenant.org/version/1/4/code-of-conduct/"><img src="https://img.shields.io/badge/Contributor%20Covenant-1.4-purple" /></a>
 </p>
 
+> **Persian / فارسی:** [راهنمای فارسی و تقویم شمسی آزمایشی](README_FA.md) — community localization branch, not an official release.
+
 <!-- ABOUT THE PROJECT -->
 
 ## About Cal.diy
