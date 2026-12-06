@@ -42,8 +42,11 @@ jobs:
           cd "$tmp"
           npm init -y >/dev/null
           npm install --no-audit --no-fund vitest@3.2.4 typescript@5.9.3 @types/node@22
-          mkdir -p node_modules/@calcom
-          ln -s "$tmp/packages/lib" node_modules/@calcom/lib
+          cat > vitest.config.mjs <<'EOF'
+          import { defineConfig } from "vitest/config";
+          import { fileURLToPath } from "node:url";
+          export default defineConfig({ resolve: { alias: { "@calcom/lib/persianCalendar": fileURLToPath(new URL("./packages/lib/persianCalendar.ts", import.meta.url)) } } });
+          EOF
           node_modules/.bin/tsc --noEmit --strict --skipLibCheck --target ES2022 --module ESNext --moduleResolution bundler packages/lib/persianCalendar.ts
           node_modules/.bin/vitest run packages/features/calendars/lib/persianCalendar.test.ts packages/i18n/persian.test.ts
   repository-typecheck:
