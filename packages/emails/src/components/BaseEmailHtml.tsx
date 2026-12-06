@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-head-element */
+import { isPersianLocale } from "@calcom/lib/persianCalendar";
 import BaseTable from "./BaseTable";
 import EmailBodyLogo from "./EmailBodyLogo";
 import EmailHead from "./EmailHead";
@@ -24,11 +25,13 @@ export const BaseEmailHtml = (props: {
   subtitle?: React.ReactNode | string;
   headerType?: BodyHeadType;
   hideLogo?: boolean;
+  locale?: string;
 }) => {
+  const persian = isPersianLocale(props.locale);
   return (
     <Html>
       <EmailHead title={props.subject} />
-      <body style={{ wordSpacing: "normal", backgroundColor: "#F3F4F6" }}>
+      <body lang={persian ? "fa" : undefined} dir={persian ? "rtl" : undefined} style={{ wordSpacing: "normal", backgroundColor: "#F3F4F6" }}>
         <div style={{ backgroundColor: "#F3F4F6" }}>
           <RawHtml
             html={`<!--[if mso | IE]><table align="center" border="0" cellpadding="0" cellspacing="0" class="" style="width:600px;" width="600" ><tr><td style="line-height:0px;font-size:0px;mso-line-height-rule:exactly;"><![endif]-->`}
@@ -110,11 +113,12 @@ export const BaseEmailHtml = (props: {
                       <td align="left" style={{ fontSize: 0, padding: "10px 25px", wordBreak: "break-word" }}>
                         <div
                           style={{
-                            fontFamily: "Roboto, Helvetica, sans-serif",
+                            fontFamily: persian ? "Tahoma, Arial, sans-serif" : "Roboto, Helvetica, sans-serif",
+                            direction: persian ? "rtl" : "ltr",
                             fontSize: 16,
                             fontWeight: 500,
-                            lineHeight: 1,
-                            textAlign: "left",
+                            lineHeight: persian ? 1.5 : 1,
+                            textAlign: persian ? "right" : "left",
                             color: "#101010",
                           }}>
                           {props.children}
