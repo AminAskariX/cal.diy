@@ -6,6 +6,9 @@ import {
   formatPersianMonthSpan,
   getPersianDateParts,
   getPersianMonthGrid,
+  getPersianAvailabilityWindow,
+  resolvePersianBookingMonth,
+  isCivilDate,
   civilToLocalDate,
   localDateToCivil,
   isPersianLocale,
@@ -61,5 +64,29 @@ describe("Solar Hijri month grid", () => {
     for (const iso of ["2024-03-20", "2024-03-31", "2024-10-27", "2025-03-21"]) {
       expect(localDateToCivil(civilToLocalDate(iso))).toBe(iso);
     }
+  });
+});
+
+describe("Persian booking month and availability window", () => {
+  it("uses the current Persian month even before the Persian new year", () => {
+    expect(resolvePersianBookingMonth({ month: "2026-03", today: "2026-03-10" })).toBe("2026-02-20");
+  });
+  it("preserves an explicit or selected date across Gregorian months", () => {
+    expect(resolvePersianBookingMonth({ month: "2026-03", selectedDate: "2026-04-04", today: "2026-03-22" })).toBe("2026-03-21");
+    expect(resolvePersianBookingMonth({ month: "2026-03", today: "2026-03-10", explicitAnchor: "2026-04-25" })).toBe("2026-04-21");
+  });
+  it("ignores an invalid anchor and falls back safely", () => {
+    expect(isCivilDate("2026-02-30")).toBe(false);
+    expect(resolvePersianBookingMonth({ month: "invalid", today: "2026-03-22", explicitAnchor: "2026-02-30" })).toBe("2026-03-21");
+  });
+  it("covers both Gregorian months with margins for all timezones", () => {
+    expect(getPersianAvailabilityWindow("2026-03-25")).toEqual([
+      "2026-03-20T00:00:00.000Z",
+      "2026-04-22T00:00:00.000Z",
+    ]);
+    expect(getPersianAvailabilityWindow("2025-03-01")).toEqual([
+      "2025-02-18T00:00:00.000Z",
+      "2025-03-22T00:00:00.000Z",
+    ]);
   });
 });
