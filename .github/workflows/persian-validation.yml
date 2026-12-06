@@ -65,7 +65,7 @@ jobs:
               "@calcom/features/calendars/components/DatePicker": mocks,
               "@calcom/dayjs": "dayjs",
             }},
-            test: { environment: "jsdom" },
+            test: { environment: "node" },
           });
           EOF
           node_modules/.bin/tsc --noEmit --strict --skipLibCheck --target ES2022 --module ESNext --moduleResolution bundler packages/lib/persianCalendar.ts
