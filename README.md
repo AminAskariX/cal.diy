@@ -11,6 +11,7 @@
   <img src="https://img.shields.io/badge/locale-fa--IR-168c70?style=flat-square" alt="Persian">
   <img src="https://img.shields.io/badge/calendar-Solar%20Hijri-168c70?style=flat-square" alt="Solar Hijri">
   <img src="https://img.shields.io/badge/status-alpha-orange?style=flat-square" alt="Alpha">
+  <a href="https://github.com/AminAskariX/cal.diy/actions/workflows/persian-smoke.yml"><img src="https://github.com/AminAskariX/cal.diy/actions/workflows/persian-smoke.yml/badge.svg?branch=feature%2Fpersian-jalali" alt="Persian smoke checks"></a>
   <a href="https://github.com/AminAskariX/cal.diy/stargazers"><img src="https://img.shields.io/github/stars/AminAskariX/cal.diy?style=flat-square" alt="Stars"></a>
 </p>
 
@@ -35,22 +36,25 @@ Cal.diy یک سامانه متن‌باز و خودمیزبان برای زما�
 | نوبت‌دهی | انتشار پیوند رزرو و انتخاب زمان آزاد |
 | مدیریت تقویم | اتصال تقویم‌های سازگار و جلوگیری از تداخل زمان |
 | تغییر زمان و لغو | مدیریت درخواست‌ها و اطلاع‌رسانی به شرکت‌کنندگان |
-| رابط فارسی | ۵۶۷ عبارت بومی‌شده از ۴۷۰۸ عبارت مرجع؛ بازگشت به انگلیسی برای موارد باقی‌مانده |
+| رابط فارسی | ۱۰۰۴ عبارت بومی‌شده از ۴۷۰۸ عبارت مرجع؛ بازگشت به انگلیسی برای موارد باقی‌مانده |
 | تاریخ شمسی | انتخابگر بازه تاریخ با ماه واقعی هجری شمسی، هفته از شنبه و اعداد فارسی |
 | نمایش دوگانه | نمایش تاریخ شمسی در کنار تاریخ میلادی در تقویم اصلی رزرو |
-| تقویم رزرو شمسی آزمایشی | ماه واقعی شمسی و واکشی زمان‌های آزاد در نمای ماهانه و موبایل با پارامتر `cal.calendar=persian` |
+| تقویم رزرو شمسی آزمایشی | ماه واقعی شمسی و واکشی زمان‌های آزاد در نمای ماهانه و موبایل، همراه انتخاب نوع تقویم |
+| ایمیل و نماهای تقویم | نمایش تاریخ شمسی در ایمیل تأیید میزبان و مهمان و سربرگ نمای هفتگی/ستونی |
+| تایپوگرافی | وزیرمتن، راست‌چین و جداسازی جهت نمایش داده‌های فنی |
 | داده‌های سازگار | تاریخ ISO و ساختار اصلی رزرو بدون تغییر |
 
 ## 🚀 شروع سریع
 
-ابتدا پیش‌نیازهای نسخه اصلی، شامل Node.js مطابق فایل `.nvmrc`، Yarn مطابق `package.json`، PostgreSQL و برای شروع سریع Docker را آماده کنید.
+ابتدا پیش‌نیازهای نسخه اصلی، شامل Node.js نسخه ۲۲ (نسخه پیشنهادی برای این شاخه)، Yarn مطابق `package.json`، PostgreSQL و برای شروع سریع Docker را آماده کنید.
 
 </div>
 
 ```bash
 git clone --branch feature/persian-jalali https://github.com/AminAskariX/cal.diy.git
 cd cal.diy
-nvm use
+nvm install 22
+nvm use 22
 corepack enable
 yarn install
 ```
@@ -67,7 +71,7 @@ yarn dx
 
 <div dir="rtl">
 
-پس از راه‌اندازی، فارسی را در تنظیمات زبان انتخاب کنید. برای آزمون تقویم ماه‌محور شمسی در صفحه رزرو، پارامتر `?cal.calendar=persian` را به نشانی اضافه کنید (در صورت وجود پارامتر دیگر، از `&` استفاده کنید). اگر در تنظیمات یا مراحل رزرو به متن انگلیسی برخورد کردید، این محدودیت نسخه آزمایشی است.
+پس از راه‌اندازی، فارسی را در تنظیمات زبان انتخاب کنید. برای آزمون تقویم ماه‌محور شمسی در صفحه رزرو، گزینه شمسی (آزمایشی) را انتخاب کنید یا پارامتر `?cal.calendar=persian` را به نشانی اضافه کنید (در صورت وجود پارامتر دیگر، از `&` استفاده کنید). اگر در تنظیمات یا مراحل رزرو به متن انگلیسی برخورد کردید، این محدودیت نسخه آزمایشی است.
 
 ## 🛠️ مستندات
 
@@ -78,6 +82,20 @@ yarn dx
 | [راهنمای مشارکت](docs/fa/CONTRIBUTING.md) | استاندارد ترجمه، تست، گزارش اشکال و PR |
 | [نقشه راه](docs/fa/ROADMAP.md) | وضعیت فعلی و معیارهای پذیرش |
 | [راهنمای اصلی انگلیسی](README_EN.md) | نسخه اصلی و بدون حذف اطلاعات فنی |
+
+## ✅ آزمون‌های مستقل
+
+گردش کار آزمون زبان و تقویم در پنج منطقه زمانی اجرا شده و موفق بوده است. این آزمون‌ها جایگزین Build یا E2E کامل رزرو نیستند. برای اجرا با Node.js 22:
+
+</div>
+
+```bash
+node --experimental-strip-types scripts/check-persian.mjs
+```
+
+<div dir="rtl">
+
+[نتایج GitHub Actions](https://github.com/AminAskariX/cal.diy/actions/workflows/persian-smoke.yml) · [گفت‌وگو در مخزن اصلی](https://github.com/calcom/cal.diy/issues/29510#issuecomment-7459161763)
 
 ## 🤝 مشارکت در جامعه متن‌باز
 
