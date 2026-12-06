@@ -7,9 +7,10 @@ import {
   formatPersianMonth,
   getPersianMonthGrid,
   localDateToCivil,
+  shiftCivilDate,
 } from "@calcom/lib/persianCalendar";
 import classNames from "@calcom/ui/classNames";
-import { useState } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 
 type Props = {
   dates: { startDate?: Date; endDate?: Date };
@@ -41,9 +42,48 @@ export function PersianRangeCalendar({
     return initial;
   });
   const month = getPersianMonthGrid(anchor);
+  const dayButtons = useRef(new Map<string, HTMLButtonElement>());
+  const pendingFocus = useRef<string | null>(null);
+  const [focusedDate, setFocusedDate] = useState<string | null>(null);
+  useEffect(() => {
+    if (pendingFocus.current) {
+      dayButtons.current.get(pendingFocus.current)?.focus();
+      pendingFocus.current = null;
+    }
+  }, [anchor]);
+  const focusDate = (iso: string) => {
+    if (disabled || (lower && iso < lower) || (upper && iso > upper)) return;
+    setFocusedDate(iso);
+    if (month.dates.includes(iso)) dayButtons.current.get(iso)?.focus();
+    else {
+      pendingFocus.current = iso;
+      setAnchor(iso);
+    }
+  };
+  const handleDayKeyDown = (event: KeyboardEvent<HTMLButtonElement>, iso: string) => {
+    const index = month.dates.indexOf(iso);
+    const weekday = (month.padding + index) % 7;
+    const offsets: Record<string, number> = {
+      ArrowRight: -1, ArrowLeft: 1, ArrowUp: -7, ArrowDown: 7,
+      Home: -weekday, End: 6 - weekday,
+    };
+    if (Object.hasOwn(offsets, event.key)) {
+      event.preventDefault();
+      focusDate(shiftCivilDate(iso, offsets[event.key]));
+    } else if (event.key === "PageUp" || event.key === "PageDown") {
+      event.preventDefault();
+      const next = getPersianMonthGrid(event.key === "PageUp" ? month.previous : month.next);
+      const target = next.dates[Math.min(index, next.dates.length - 1)];
+      focusDate(lower && target < lower ? lower : upper && target > upper ? upper : target);
+    }
+  };
   const hoverStart = hoverRange ? localDateToCivil(hoverRange.from) : undefined;
   const hoverEnd = hoverRange ? localDateToCivil(hoverRange.to) : undefined;
   const isDisabled = (iso: string) => Boolean(disabled || (lower && iso < lower) || (upper && iso > upper));
+
+  const activeTab = [focusedDate, start, today, ...month.dates].find(
+    (date): date is string => Boolean(date && month.dates.includes(date) && !isDisabled(date))
+  );
 
   return (
     <div lang="fa" dir="rtl" data-testid={testId} className="w-72 max-w-full p-3" onMouseLeave={onDayMouseLeave}>
@@ -65,6 +105,10 @@ export function PersianRangeCalendar({
           const hovered = Boolean(hoverStart && hoverEnd && iso >= hoverStart && iso <= hoverEnd);
           return (
             <button type="button" key={iso} data-date={iso}
+              ref={(element) => { if (element) dayButtons.current.set(iso, element); else dayButtons.current.delete(iso); }}
+              tabIndex={activeTab === iso ? 0 : -1}
+              onFocus={() => setFocusedDate(iso)}
+              onKeyDown={(event) => handleDayKeyDown(event, iso)}
               aria-label={formatPersianDate(iso) + " / " + iso}
               aria-pressed={endpoint || inRange}
               aria-current={iso === today ? "date" : undefined}
