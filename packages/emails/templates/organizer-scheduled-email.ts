@@ -4,6 +4,7 @@ import { default as cloneDeep } from "lodash/cloneDeep";
 import { getRichDescription } from "@calcom/lib/CalEventParser";
 import { EMAIL_FROM_NAME } from "@calcom/lib/constants";
 import { getReplyToHeader } from "@calcom/lib/getReplyToHeader";
+import { formatPersianMeetingRange, isPersianLocale } from "@calcom/lib/persianCalendar";
 import { TimeFormat } from "@calcom/lib/timeFormat";
 import type { CalendarEvent, Person } from "@calcom/types/Calendar";
 
@@ -128,6 +129,12 @@ ${callToAction}
 
   protected getFormattedDate() {
     const organizerTimeFormat = this.calEvent.organizer.timeFormat || TimeFormat.TWELVE_HOUR;
+    if (isPersianLocale(this.getLocale())) {
+      return formatPersianMeetingRange(
+        this.calEvent.startTime, this.calEvent.endTime, this.getTimezone(),
+        organizerTimeFormat !== TimeFormat.TWENTY_FOUR_HOUR
+      );
+    }
     return `${this.getOrganizerStart(organizerTimeFormat)} - ${this.getOrganizerEnd(
       organizerTimeFormat
     )}, ${this.t(this.getOrganizerStart("dddd").toLowerCase())}, ${this.t(
