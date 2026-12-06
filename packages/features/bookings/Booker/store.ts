@@ -1,6 +1,7 @@
 "use client";
 
 import dayjs from "@calcom/dayjs";
+import { getPersianMonthGrid, isCivilDate } from "@calcom/lib/persianCalendar";
 import { BOOKER_NUMBER_OF_DAYS_TO_LOAD } from "@calcom/lib/constants";
 import { BookerLayouts } from "@calcom/prisma/zod-utils";
 import { useEffect } from "react";
@@ -324,6 +325,9 @@ export type BookerStore = {
    */
   month: string | null;
   setMonth: (month: string | null) => void;
+  /** Optional experimental Persian booking month, stored as its first Gregorian civil day. */
+  persianCalendarMonth: string | null;
+  setPersianCalendarMonth: (anchor: string | null, navigate?: boolean) => void;
   /**
    * Current state of the booking process
    * the user is currently in. See enum for possible values.
@@ -452,6 +456,15 @@ export const createBookerStore = () =>
       if (!get().isPlatform || get().allowUpdatingUrlParams) {
         updateQueryParam("layout", layout);
       }
+      if (get().persianCalendarMonth && ["week_view", "column_view"].includes(layout)) {
+        const selected = get().selectedDate;
+        const month = isCivilDate(selected) ? selected.slice(0, 7) : get().month;
+        set({ persianCalendarMonth: null, month });
+        if (!get().isPlatform || get().allowUpdatingUrlParams) {
+          removeQueryParam("cal.persianMonth");
+          if (month) updateQueryParam("month", month);
+        }
+      }
       return set({ layout });
     },
     selectedDate: getQueryParam("date") || null,
@@ -528,11 +541,33 @@ export const createBookerStore = () =>
         removeQueryParam("month");
         return;
       }
-      set({ month, selectedTimeslot: null });
+      set({ month, selectedTimeslot: null, persianCalendarMonth: null });
       if (!get().isPlatform || get().allowUpdatingUrlParams) {
         updateQueryParam("month", month ?? "");
+        removeQueryParam("cal.persianMonth");
       }
       get().setSelectedDate({ date: null });
+    },
+    persianCalendarMonth: null,
+    setPersianCalendarMonth: (anchor, navigate = false) => {
+      if (!isCivilDate(anchor)) {
+        if (get().persianCalendarMonth) set({ persianCalendarMonth: null });
+        return;
+      }
+      const first = getPersianMonthGrid(anchor).dates[0];
+      if (first === get().persianCalendarMonth) return;
+      if (!navigate) {
+        set({ persianCalendarMonth: first });
+        return;
+      }
+      const month = first.slice(0, 7);
+      set({ persianCalendarMonth: first, month, selectedDate: null, selectedTimeslot: null, dayCount: null });
+      if (!get().isPlatform || get().allowUpdatingUrlParams) {
+        updateQueryParam("month", month);
+        updateQueryParam("cal.persianMonth", first);
+        removeQueryParam("date");
+        removeQueryParam("slot");
+      }
     },
     dayCount: BOOKER_NUMBER_OF_DAYS_TO_LOAD > 0 ? BOOKER_NUMBER_OF_DAYS_TO_LOAD : null,
     setDayCount: (dayCount: number | null) => {
@@ -600,6 +635,7 @@ export const createBookerStore = () =>
       )
         return;
       set({
+        ...(get().username !== username || get().eventSlug !== eventSlug ? { persianCalendarMonth: null } : {}),
         username,
         eventSlug,
         eventId,
