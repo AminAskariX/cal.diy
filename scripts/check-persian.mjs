@@ -18,7 +18,7 @@ for (const [key, value] of Object.entries(fa)) {
   assert(value.trim(), key);
   assert.deepEqual(tokens(value), tokens(en[key]), key);
 }
-assert(Object.keys(fa).length >= 791, "Persian coverage regressed");
+assert(Object.keys(fa).length >= 1004, "Persian coverage regressed");
 for (const key of ["booking_confirmed", "booking_details", "reschedule_booking", "no_available_slots", "date_overrides_dialog_title", "no_availability_in_month"]) {
   assert(fa[key], key);
 }
