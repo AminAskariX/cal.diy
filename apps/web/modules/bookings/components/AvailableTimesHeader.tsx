@@ -51,7 +51,7 @@ export const AvailableTimesHeader = ({
             isToday && !customClassNames?.availableTimeSlotsTitle && "!text-default",
             customClassNames?.availableTimeSlotsTitle
           )}>
-          {nameOfDay(i18n.language, Number(date.format("d")), "short")}
+          {!isPersianLocale(i18n.language) && nameOfDay(i18n.language, Number(date.format("d")), "short")}
         </span>
         <span
           className={classNames(
