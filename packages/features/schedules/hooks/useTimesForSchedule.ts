@@ -103,7 +103,7 @@ export const useTimesForSchedule = ({
     bookerState,
   });
 
-  // The opt-in Persian month has its own civil-date boundaries, not Gregorian month boundaries.
+  // The selected Persian month has its own civil-date boundaries, not Gregorian month boundaries.
   if (isCivilDate(persianCalendarMonth) && ["month_view", "mobile"].includes(bookerLayout?.layout ?? layout)) {
     return getPersianAvailabilityWindow(persianCalendarMonth);
   }
