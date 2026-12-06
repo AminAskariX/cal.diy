@@ -260,8 +260,6 @@
     "premium_to_standard_username_description",
     "premium_username",
     "current",
-    "change_username_standard_to_premium",
-    "change_username_premium_to_standard",
     "stripe_description",
     "are_you_sure_you_want_to_remove_this_app",
     "app_removed_successfully",
@@ -527,7 +525,6 @@
     "saml_sp_title",
     "add_calendar",
     "limit_future_bookings",
-    "limit_future_bookings_description",
     "billing_frequency",
     "yearly",
     "checkout",
@@ -1653,7 +1650,6 @@
     "trial_mode",
     "inactive_team_plan",
     "inactive_team_plan_description",
-    "limited_access_trial_mode",
     "referral_program",
     "dub_disabled_error_message",
     "rows_per_page",
@@ -1719,9 +1715,7 @@
     "user_team",
     "maintenance_message",
     "your_payment_failed",
-    "account_created_premium_not_reserved",
     "email_sent_with_activation_link",
-    "activate_account_to_purchase_username",
     "open_in_gmail",
     "dont_see_email",
     "resend_in_seconds",
@@ -2530,5 +2524,5 @@
     "paypal",
     "ADD_NEW_STRINGS_ABOVE_THIS_LINE_TO_PREVENT_MERGE_CONFLICTS"
   ],
-  "reviewedAfterDraft": 150
+  "reviewedAfterDraft": 156
 }
