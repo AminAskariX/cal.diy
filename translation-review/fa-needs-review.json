@@ -1,0 +1,314 @@
+{
+  "multiple_duration_mins": {
+    "source": "{{count}} $t(minute_timeUnit)",
+    "reason": "technical literal or no translatable text"
+  },
+  "multiple_duration_timeUnit": {
+    "source": "{{count}} $t({{unit}}_timeUnit)",
+    "reason": "technical literal or no translatable text"
+  },
+  "multiple_duration_timeUnit_short": {
+    "source": "{{count}}$t({{unit}}_short)",
+    "reason": "technical literal or no translatable text"
+  },
+  "url": {
+    "source": "URL",
+    "reason": "technical literal or no translatable text"
+  },
+  "redirect_uri_placeholder": {
+    "source": "https://example.com/callback",
+    "reason": "technical literal or no translatable text"
+  },
+  "website_url_placeholder": {
+    "source": "https://example.com",
+    "reason": "technical literal or no translatable text"
+  },
+  "external_redirect_url": {
+    "source": "https://example.com/redirect-to-my-success-page",
+    "reason": "technical literal or no translatable text"
+  },
+  "exchange_version_2007_SP1": {
+    "source": "2007 SP1",
+    "reason": "technical literal or no translatable text"
+  },
+  "exchange_version_2010": {
+    "source": "2010",
+    "reason": "technical literal or no translatable text"
+  },
+  "exchange_version_2010_SP1": {
+    "source": "2010 SP1",
+    "reason": "technical literal or no translatable text"
+  },
+  "exchange_version_2010_SP2": {
+    "source": "2010 SP2",
+    "reason": "technical literal or no translatable text"
+  },
+  "exchange_version_2013": {
+    "source": "2013",
+    "reason": "technical literal or no translatable text"
+  },
+  "exchange_version_2013_SP1": {
+    "source": "2013 SP1",
+    "reason": "technical literal or no translatable text"
+  },
+  "exchange_version_2015": {
+    "source": "2015",
+    "reason": "technical literal or no translatable text"
+  },
+  "exchange_version_2016": {
+    "source": "2016",
+    "reason": "technical literal or no translatable text"
+  },
+  "saml_sp_acs_url": {
+    "source": "ACS URL",
+    "reason": "technical literal or no translatable text"
+  },
+  "scheduler": {
+    "source": "{Scheduler}",
+    "reason": "technical literal or no translatable text"
+  },
+  "csat": {
+    "source": "CSAT",
+    "reason": "technical literal or no translatable text"
+  },
+  "currency_string": {
+    "source": "{{amount, currency}}",
+    "reason": "technical literal or no translatable text"
+  },
+  "crm": {
+    "source": "CRM",
+    "reason": "technical literal or no translatable text"
+  },
+  "saml_sso": {
+    "source": "SAML",
+    "reason": "technical literal or no translatable text"
+  },
+  "uid": {
+    "source": "UID",
+    "reason": "technical literal or no translatable text"
+  },
+  "json": {
+    "source": "JSON",
+    "reason": "technical literal or no translatable text"
+  },
+  "upgrade_feature_sso": {
+    "source": "SAML SSO",
+    "reason": "technical literal or no translatable text"
+  },
+  "discount_25": {
+    "source": "-25%",
+    "reason": "technical literal or no translatable text"
+  },
+  "new_webhook": {
+    "source": "New webhook",
+    "reason": "needs manual translation or placeholder repair"
+  },
+  "team_description": {
+    "source": "A few sentences about your team. This will appear on your team's url page.",
+    "reason": "needs manual translation or placeholder repair"
+  },
+  "prompt": {
+    "source": "Prompt",
+    "reason": "needs manual translation or placeholder repair"
+  },
+  "unsubscribe": {
+    "source": "Unsubscribe",
+    "reason": "needs manual translation or placeholder repair"
+  },
+  "unlocked_fields_member_description": {
+    "source": "Unlocked by team admin",
+    "reason": "needs manual translation or placeholder repair"
+  },
+  "oauth_client_approved_reapproval_info": {
+    "source": "Changing the client's name, logo, website URL, or redirect URIs will trigger a re-review by our admins, and the client will be unusable until approved again.",
+    "reason": "needs manual translation or placeholder repair"
+  },
+  "embed_and_webhooks": {
+    "source": "Embed & Webhooks",
+    "reason": "needs manual translation or placeholder repair"
+  },
+  "placeholder": {
+    "source": "Placeholder",
+    "reason": "needs manual translation or placeholder repair"
+  },
+  "multiple_private_links_description": {
+    "source": "Generate private URLs without exposing the username, with configurable expiry and usage limits. <0>Learn more</0>",
+    "reason": "needs manual translation or placeholder repair"
+  },
+  "only_book_people_and_allow": {
+    "source": "Only book and allow bookings from people who share the same tokens, DAOs, or NFTs.",
+    "reason": "needs manual translation or placeholder repair"
+  },
+  "subscribe": {
+    "source": "Subscribe",
+    "reason": "needs manual translation or placeholder repair"
+  },
+  "download_for_ios": {
+    "source": "iOS",
+    "reason": "needs manual translation or placeholder repair"
+  },
+  "download_for_android": {
+    "source": "Android",
+    "reason": "needs manual translation or placeholder repair"
+  },
+  "download_edge_extension": {
+    "source": "Edge Extension",
+    "reason": "needs manual translation or placeholder repair"
+  },
+  "download_for_macos": {
+    "source": "MacOS",
+    "reason": "needs manual translation or placeholder repair"
+  },
+  "bio": {
+    "source": "Bio",
+    "reason": "needs manual translation or placeholder repair"
+  },
+  "pro": {
+    "source": "Pro",
+    "reason": "needs manual translation or placeholder repair"
+  },
+  "blockchain": {
+    "source": "Blockchain",
+    "reason": "needs manual translation or placeholder repair"
+  },
+  "user": {
+    "source": "User",
+    "reason": "needs manual translation or placeholder repair"
+  },
+  "create_your_first_webhook_description": {
+    "source": "With Webhooks you can receive meeting data in real-time when something happens in {{appName}}.",
+    "reason": "needs manual translation or placeholder repair"
+  },
+  "exchange_authentication_ntlm": {
+    "source": "NTLM authentication",
+    "reason": "needs manual translation or placeholder repair"
+  },
+  "retry": {
+    "source": "Retry",
+    "reason": "needs manual translation or placeholder repair"
+  },
+  "saml_sp_description": {
+    "source": "Your Identity Provider (IdP) will ask you for the following details to complete the SAML application configuration.",
+    "reason": "needs manual translation or placeholder repair"
+  },
+  "saml_sp_entity_id": {
+    "source": "SP Entity ID",
+    "reason": "needs manual translation or placeholder repair"
+  },
+  "disable_attendees_emails_description": {
+    "source": "This will disable all emails to {{recipient}}. This includes booking confirmations, requests, reschedules and reschedule requests, cancellation emails, and any other emails related to booking updates.<br /><br />It is your responsibility to ensure that your {{recipient}} are aware of any bookings and changes to their bookings.",
+    "reason": "needs manual translation or placeholder repair"
+  },
+  "admin_license_billing_email_placeholder": {
+    "source": "customer@example.com",
+    "reason": "needs manual translation or placeholder repair"
+  },
+  "collective_or_roundrobin": {
+    "source": "Collective or round-robin",
+    "reason": "needs manual translation or placeholder repair"
+  },
+  "managed_event_dialog_title_one": {
+    "source": "The url /{{slug}} already exists for {{count}} member. Do you want to replace it?",
+    "reason": "needs manual translation or placeholder repair"
+  },
+  "managed_event_dialog_title_other": {
+    "source": "The url /{{slug}} already exists for {{count}} members. Do you want to replace it?",
+    "reason": "needs manual translation or placeholder repair"
+  },
+  "no_organization_slug": {
+    "source": "There was an error creating teams for this organization. Missing URL slug.",
+    "reason": "needs manual translation or placeholder repair"
+  },
+  "me": {
+    "source": "Me",
+    "reason": "needs manual translation or placeholder repair"
+  },
+  "unlocked": {
+    "source": "Unlocked",
+    "reason": "needs manual translation or placeholder repair"
+  },
+  "email|existing_user_added_link_will_change": {
+    "source": "On accepting the invite, your link will change to your organization domain but don't worry, all previous links will still work and redirect appropriately.<br /><br />Please note: All of your personal event types will be moved into the <strong>{{teamName}}</strong> organization, which may also include potential personal links.  <br /><br />For personal events we recommend creating a new account with a personal email address.",
+    "reason": "needs manual translation or placeholder repair"
+  },
+  "email|existing_user_added_link_changed": {
+    "source": "Your link has been changed from {{a0}} to {{a1}} but don't worry, all previous links still work and redirect appropriately. <br /><br />Please note: All of your personal event types have been moved into the <strong>{{teamName}}</strong> organization, which may also include potential personal links.<br /><br />Please log in and make sure you have no private events on your new organizational account.<br /><br />For personal events we recommend creating a new account with a personal email address.<br /><br />Enjoy your new clean link: {{a2}}",
+    "reason": "needs manual translation or placeholder repair"
+  },
+  "ooo_user_is_ooo": {
+    "source": "{{displayName}} is OOO",
+    "reason": "needs manual translation or placeholder repair"
+  },
+  "attribute_sync": {
+    "source": "Attribute Sync",
+    "reason": "needs manual translation or placeholder repair"
+  },
+  "attribute_sync_deleted_successfully": {
+    "source": "Attribute sync deleted successfully",
+    "reason": "needs manual translation or placeholder repair"
+  },
+  "google_meet": {
+    "source": "Google Meet",
+    "reason": "needs manual translation or placeholder repair"
+  },
+  "desc": {
+    "source": "Desc",
+    "reason": "needs manual translation or placeholder repair"
+  },
+  "my_ooo": {
+    "source": "My OOO",
+    "reason": "needs manual translation or placeholder repair"
+  },
+  "pagination_status": {
+    "source": "{{currentRange}} of {{totalItems}}",
+    "reason": "needs manual translation or placeholder repair"
+  },
+  "save_segment": {
+    "source": "Save Segment",
+    "reason": "needs manual translation or placeholder repair"
+  },
+  "enable_delegation_credential": {
+    "source": "Enable Delegation Credential",
+    "reason": "needs manual translation or placeholder repair"
+  },
+  "company_email_placeholder": {
+    "source": "you@company.com",
+    "reason": "needs manual translation or placeholder repair"
+  },
+  "reset_form": {
+    "source": "Reset form",
+    "reason": "needs manual translation or placeholder repair"
+  },
+  "remainder_of_maximum_uses_left_plural": {
+    "source": "{{remainder}} of {{maximum}} uses left",
+    "reason": "needs manual translation or placeholder repair"
+  },
+  "remainder_of_maximum_use_left_singular": {
+    "source": "{{remainder}} of {{maximum}} use left",
+    "reason": "needs manual translation or placeholder repair"
+  },
+  "onboarding_plan_team_badge": {
+    "source": "$15/user/mo",
+    "reason": "needs manual translation or placeholder repair"
+  },
+  "onboarding_plan_organization_badge": {
+    "source": "$37/user/mo",
+    "reason": "needs manual translation or placeholder repair"
+  },
+  "locations_disabled_per_host_enabled": {
+    "source": "Locations are controlled per-host when custom host locations option is enabled",
+    "reason": "needs manual translation or placeholder repair"
+  },
+  "feature_on": {
+    "source": "On",
+    "reason": "needs manual translation or placeholder repair"
+  },
+  "paypal": {
+    "source": "PayPal",
+    "reason": "needs manual translation or placeholder repair"
+  },
+  "ADD_NEW_STRINGS_ABOVE_THIS_LINE_TO_PREVENT_MERGE_CONFLICTS": {
+    "source": "↑↑↑↑↑↑↑↑↑↑↑↑↑ Add your new strings above here ↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑",
+    "reason": "needs manual translation or placeholder repair"
+  }
+}
