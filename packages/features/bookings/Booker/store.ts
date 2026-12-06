@@ -325,7 +325,7 @@ export type BookerStore = {
    */
   month: string | null;
   setMonth: (month: string | null) => void;
-  /** Optional experimental Persian booking month, stored as its first Gregorian civil day. */
+  /** Optional Persian booking month, stored as its first Gregorian civil day. */
   persianCalendarMonth: string | null;
   setPersianCalendarMonth: (anchor: string | null, navigate?: boolean) => void;
   /**
