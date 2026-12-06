@@ -1,0 +1,27 @@
+name: Persian localization smoke checks
+
+on:
+  push:
+    branches: [feature/persian-jalali]
+  pull_request:
+    branches: [feature/persian-jalali]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  persian-smoke:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        timezone: [UTC, Asia/Tehran, Europe/Berlin, America/Los_Angeles, Pacific/Kiritimati]
+    env:
+      TZ: ${{ matrix.timezone }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check Persian locale and civil dates
+        run: node --experimental-strip-types scripts/check-persian.mjs
