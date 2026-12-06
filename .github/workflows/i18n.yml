@@ -10,7 +10,9 @@ concurrency:
 jobs:
   i18n:
     name: Run i18n
-    if: ${{ secrets.CI_LINGO_DOT_DEV_API_KEY != '' }}
+    if: github.repository == 'calcom/cal.diy'
+    env:
+      HAS_LINGO_CREDENTIALS: ${{ secrets.CI_LINGO_DOT_DEV_API_KEY != '' && secrets.CI_CAL_APP_ID != '' && secrets.CI_CAL_APP_PRIVATE_KEY != '' }}
     runs-on: ubuntu-latest
     permissions:
       actions: write
@@ -18,6 +20,7 @@ jobs:
       pull-requests: write
     steps:
       - name: Generate GitHub App token
+        if: env.HAS_LINGO_CREDENTIALS == 'true'
         id: generate-token
         uses: actions/create-github-app-token@7e473efe3cb98aa54f8d4bac15400b15fad77d94
         with:
@@ -26,11 +29,14 @@ jobs:
           repositories: 'cal.com'
 
       - uses: actions/checkout@v4
+        if: env.HAS_LINGO_CREDENTIALS == 'true'
       - uses: actions/setup-node@v4
+        if: env.HAS_LINGO_CREDENTIALS == 'true'
         with:
           node-version: 22
           cache: 'npm'
       - uses: lingodotdev/lingo.dev@cee3eb86550ca4905fc99fe90786fb7523288a61 # main
+        if: env.HAS_LINGO_CREDENTIALS == 'true'
         env:
           GH_TOKEN: ${{ steps.generate-token.outputs.token }}
         with:
