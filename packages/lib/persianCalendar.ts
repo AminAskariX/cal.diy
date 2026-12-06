@@ -139,3 +139,25 @@ export function getPersianAvailabilityWindow(anchor: string): [string, string] {
     shiftCivilDate(dates[dates.length - 1], 2) + "T00:00:00.000Z",
   ];
 }
+
+/** Display only: date range expressed in a specified calendar without shifting the civil days. */
+export function formatPersianCivilRange(start: string, end: string): string {
+  const formatter = new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
+    timeZone: "UTC", year: "numeric", month: "long", day: "numeric",
+  });
+  return formatter.formatRange(civilDate(start), civilDate(end));
+}
+
+/** Format the actual meeting instants in the recipient's timezone, including cross-midnight meetings. */
+export function formatPersianMeetingRange(
+  start: Date | string, end: Date | string, timeZone: string, hour12: boolean
+): string {
+  const formatter = new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
+    timeZone, dateStyle: "long", timeStyle: "short", hour12,
+  });
+  return formatter.formatRange(new Date(start), new Date(end));
+}
+
+export function formatPersianTime(instant: Date, timeZone: string, hour12: boolean): string {
+  return new Intl.DateTimeFormat("fa-IR", { timeZone, hour: "numeric", minute: "2-digit", hour12 }).format(instant);
+}
