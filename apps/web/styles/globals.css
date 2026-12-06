@@ -422,3 +422,27 @@ html[dir="rtl"] .react-tel-input .flag-dropdown {
   left: auto !important;
   right: 0 !important;
 }
+
+
+/* Persian-only type stack. Use locally installed Vazirmatn when available.
+ * No external font request is made by this rule. Keep technical code LTR.
+ */
+html[lang|="fa"] {
+  --font-sans: Vazirmatn, Tahoma, "Segoe UI", Arial, sans-serif;
+  --font-cal: Vazirmatn, Tahoma, "Segoe UI", Arial, sans-serif;
+  --font-heading: Vazirmatn, Tahoma, "Segoe UI", Arial, sans-serif;
+}
+
+html[lang|="fa"] body {
+  font-family: var(--font-sans);
+}
+
+html[lang|="fa"] :is(pre, code, kbd, samp) {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+html[lang|="fa"] :is(input[type="email"], input[type="url"], input[type="tel"]) {
+  direction: ltr;
+  text-align: start;
+}
