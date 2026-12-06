@@ -97,3 +97,45 @@ export function civilToLocalDate(iso: string): Date {
   local.setFullYear(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
   return local;
 }
+
+/** Accept only actual Gregorian civil dates; never parse localized display labels. */
+export function isCivilDate(value: string | null | undefined): value is string {
+  if (!value) return false;
+  try {
+    civilDate(value);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Resolve the experimental booker's month without overloading its YYYY-MM route key. */
+export function resolvePersianBookingMonth({
+  month, selectedDate, today, explicitAnchor,
+}: {
+  month?: string | null;
+  selectedDate?: string | null;
+  today: string;
+  explicitAnchor?: string | null;
+}): string {
+  if (!isCivilDate(today)) throw new RangeError("Invalid current civil date");
+  if (isCivilDate(explicitAnchor)) return getPersianMonthGrid(explicitAnchor).dates[0];
+  if (isCivilDate(selectedDate)) {
+    const first = getPersianMonthGrid(selectedDate).dates[0];
+    if (!month || selectedDate.slice(0, 7) === month || first.slice(0, 7) === month) return first;
+  }
+  if (!month || month === today.slice(0, 7)) return getPersianMonthGrid(today).dates[0];
+  const anchor = month + "-25";
+  return getPersianMonthGrid(isCivilDate(anchor) ? anchor : today).dates[0];
+}
+
+/** UTC envelope covers the entire civil month in any supported IANA timezone.
+ *  Returned slots must still be filtered by exact Gregorian civil day in the UI.
+ */
+export function getPersianAvailabilityWindow(anchor: string): [string, string] {
+  const { dates } = getPersianMonthGrid(anchor);
+  return [
+    shiftCivilDate(dates[0], -1) + "T00:00:00.000Z",
+    shiftCivilDate(dates[dates.length - 1], 2) + "T00:00:00.000Z",
+  ];
+}
