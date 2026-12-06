@@ -1,6 +1,7 @@
 import { shallow } from "zustand/shallow";
 
 import dayjs from "@calcom/dayjs";
+import { getPersianAvailabilityWindow, isCivilDate } from "@calcom/lib/persianCalendar";
 import { useBookerStoreContext } from "@calcom/features/bookings/Booker/BookerStoreProvider";
 import type { BookerState } from "@calcom/features/bookings/Booker/types";
 import { getPrefetchMonthCount } from "@calcom/features/bookings/Booker/utils/getPrefetchMonthCount";
@@ -90,7 +91,9 @@ export const useTimesForSchedule = ({
   dayCount,
   bookerLayout,
 }: UseTimesForScheduleProps): [string, string] => {
-  const [monthFromStore, bookerState] = useBookerStoreContext((state) => [state.month, state.state], shallow);
+  const [monthFromStore, bookerState, persianCalendarMonth, layout] = useBookerStoreContext(
+    (state) => [state.month, state.state, state.persianCalendarMonth, state.layout], shallow
+  );
   const month = monthFromStore ?? monthFromProps ?? null;
   const date = dayjs(selectedDate).format("YYYY-MM-DD");
   const prefetchData = usePrefetch({
@@ -99,6 +102,11 @@ export const useTimesForSchedule = ({
     bookerLayout,
     bookerState,
   });
+
+  // The opt-in Persian month has its own civil-date boundaries, not Gregorian month boundaries.
+  if (isCivilDate(persianCalendarMonth) && ["month_view", "mobile"].includes(bookerLayout?.layout ?? layout)) {
+    return getPersianAvailabilityWindow(persianCalendarMonth);
+  }
 
   const now = dayjs();
   const monthDayjs = month ? dayjs(month) : now;
