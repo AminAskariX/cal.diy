@@ -109,7 +109,7 @@ export function isCivilDate(value: string | null | undefined): value is string {
   }
 }
 
-/** Resolve the experimental booker's month without overloading its YYYY-MM route key. */
+/** Resolve the booker's Persian month without overloading its YYYY-MM route key. */
 export function resolvePersianBookingMonth({
   month, selectedDate, today, explicitAnchor,
 }: {
@@ -155,7 +155,7 @@ export function formatPersianMeetingRange(
   const formatter = new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
     timeZone, dateStyle: "long", timeStyle: "short", hour12,
   });
-  return formatter.formatRange(new Date(start), new Date(end));
+  return formatter.formatRange(typeof start === "string" ? new Date(start) : start, typeof end === "string" ? new Date(end) : end);
 }
 
 export function formatPersianTime(instant: Date, timeZone: string, hour12: boolean): string {
