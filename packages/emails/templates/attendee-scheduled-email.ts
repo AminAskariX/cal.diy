@@ -1,5 +1,6 @@
 import { getRichDescription } from "@calcom/lib/CalEventParser";
 import { getReplyToHeader } from "@calcom/lib/getReplyToHeader";
+import { formatPersianMeetingRange, isPersianLocale } from "@calcom/lib/persianCalendar";
 import { TimeFormat } from "@calcom/lib/timeFormat";
 import type { CalendarEvent, Person } from "@calcom/types/Calendar";
 import type { TFunction } from "i18next";
@@ -103,6 +104,12 @@ ${getRichDescription(this.calEvent, this.t)}
 
   public getFormattedDate() {
     const inviteeTimeFormat = this.calEvent.organizer.timeFormat || TimeFormat.TWELVE_HOUR;
+    if (isPersianLocale(this.getLocale())) {
+      return formatPersianMeetingRange(
+        this.calEvent.startTime, this.calEvent.endTime, this.getTimezone(),
+        inviteeTimeFormat !== TimeFormat.TWENTY_FOUR_HOUR
+      );
+    }
 
     return `${this.getInviteeStart(inviteeTimeFormat)} - ${this.getInviteeEnd(inviteeTimeFormat)}, ${this.t(
       this.getInviteeStart("dddd").toLowerCase()
