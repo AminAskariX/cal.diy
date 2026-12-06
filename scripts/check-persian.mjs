@@ -10,19 +10,34 @@ const read = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), "
 const en = read("../packages/i18n/locales/en/common.json");
 const fa = read("../packages/i18n/locales/fa/common.json");
 const config = read("../i18n.json");
-const tokens = (value) => (value.match(/\{\{[^{}]+\}\}|<\/?\d+>|\{[^{}]+\}/g) ?? []).sort();
+const tokens = (value) => (value.match(/\$t\([^)]*\)|\{\{[^{}]+\}\}|<[^<>]+>|\{[^{}]+\}/g) ?? []).sort();
 assert(config.locale.targets.includes("fa"));
-for (const [key, value] of Object.entries(fa)) {
-  assert.equal(typeof en[key], "string", key);
-  assert.equal(typeof value, "string", key);
-  assert(value.trim(), key);
-  assert.deepEqual(tokens(value), tokens(en[key]), key);
+let leaves = 0;
+let intentionalLiterals = 0;
+function verifyCatalog(source, target, prefix = "") {
+  assert(target && typeof target === "object" && !Array.isArray(target), prefix);
+  assert.deepEqual(Object.keys(target).sort(), Object.keys(source).sort(), prefix);
+  for (const [key, original] of Object.entries(source)) {
+    const path = prefix + key;
+    const value = target[key];
+    if (typeof original === "string") {
+      leaves++;
+      assert.equal(typeof value, "string", path);
+      assert(value.trim(), path);
+      assert.deepEqual(tokens(value), tokens(original), path);
+      if (value === original) intentionalLiterals++;
+    } else {
+      verifyCatalog(original, value, path + ".");
+    }
+  }
 }
-assert(Object.keys(fa).length >= 1004, "Persian coverage regressed");
+verifyCatalog(en, fa);
+assert.equal(Object.keys(fa).length, Object.keys(en).length);
+console.log("Full Persian locale:", Object.keys(fa).length, "top-level keys;", leaves, "leaf strings;", intentionalLiterals, "unchanged technical literals.");
 for (const key of ["booking_confirmed", "booking_details", "reschedule_booking", "no_available_slots", "date_overrides_dialog_title", "no_availability_in_month"]) {
   assert(fa[key], key);
 }
-console.log("Persian locale:", Object.keys(fa).length, "/", Object.keys(en).length, "keys; interpolation validated");
+console.log("Nested keys, interpolation and markup validated.");
 
 assert.equal(new Intl.DateTimeFormat("fa-IR-u-ca-persian").resolvedOptions().calendar, "persian");
 assert.deepEqual(getPersianDateParts("2025-03-20"), { year: 1403, month: 12, day: 30 });
