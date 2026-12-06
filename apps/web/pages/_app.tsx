@@ -10,12 +10,16 @@ import { trpc } from "@calcom/trpc/react";
 import type { AppProps } from "@lib/app-providers";
 
 import "../styles/globals.css";
+import { persianFont } from "../lib/fonts/persian";
 
 function MyApp(props: AppProps) {
   const { Component, pageProps } = props;
 
   return (
     <SessionProvider session={pageProps.session ?? undefined}>
+      <style jsx global>{`
+        html[lang|="fa"] { --font-persian: ${persianFont.style.fontFamily}; }
+      `}</style>
       <WebPushProvider>
         {/* @ts-expect-error react-inlinesvg/provider is incompatible with @types/react@18.0.26. Remove when these types are compatible. */}
         <CacheProvider>
