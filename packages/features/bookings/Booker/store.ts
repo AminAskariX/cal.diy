@@ -551,7 +551,15 @@ export const createBookerStore = () =>
     persianCalendarMonth: null,
     setPersianCalendarMonth: (anchor, navigate = false) => {
       if (!isCivilDate(anchor)) {
-        if (get().persianCalendarMonth) set({ persianCalendarMonth: null });
+        const previous = get().persianCalendarMonth;
+        if (!previous) return;
+        const selected = get().selectedDate;
+        const month = isCivilDate(selected) ? selected.slice(0, 7) : previous.slice(0, 7);
+        set({ persianCalendarMonth: null, ...(navigate ? { month, dayCount: null } : {}) });
+        if (navigate && (!get().isPlatform || get().allowUpdatingUrlParams)) {
+          updateQueryParam("month", month);
+          removeQueryParam("cal.persianMonth");
+        }
         return;
       }
       const first = getPersianMonthGrid(anchor).dates[0];
