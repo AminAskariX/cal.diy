@@ -16,13 +16,14 @@ type Props = {
   selectedDate: string | null;
   slots?: Slots;
   isLoading?: boolean;
+  isError?: boolean;
   classNames?: DatePickerClassNames;
   onNavigate: (anchor: string) => void;
   onSelect: (date: string) => void;
 };
 
 export function PersianBookingCalendar({
-  anchor, today, selectedDate, slots, isLoading, classNames, onNavigate, onSelect,
+  anchor, today, selectedDate, slots, isLoading, isError, classNames, onNavigate, onSelect,
 }: Props) {
   const { t } = useLocale();
   const grid = getPersianMonthGrid(anchor);
@@ -36,7 +37,7 @@ export function PersianBookingCalendar({
       iso,
       away,
       emoji: oooInfo?.emoji,
-      disabled: Boolean(isLoading || iso < today || !hasAvailableSlot),
+      disabled: Boolean(isLoading || isError || iso < today || !hasAvailableSlot),
     };
   });
 
@@ -68,6 +69,9 @@ export function PersianBookingCalendar({
           <div key={iso} className="relative w-full pt-[100%]">
             <Day
               date={dayjs(iso)}
+              isCurrentDay={iso === today}
+              showGregorianDay={false}
+              aria-current={iso === today ? "date" : undefined}
               active={iso === selectedDate}
               disabled={disabled}
               away={away}
@@ -80,10 +84,12 @@ export function PersianBookingCalendar({
           </div>
         ))}
       </div>
-      {isLoading ? (
+      {isError ? (
+        <p role="alert" className="text-subtle mt-3 text-xs">{t("slots_load_fail")}</p>
+      ) : isLoading ? (
         <p role="status" className="text-subtle mt-3 text-xs">{t("loading")}</p>
       ) : days.every((day) => day.disabled) ? (
-        <p role="status" className="text-subtle mt-3 text-xs">در داده‌های فعلی زمانی برای رزرو در این ماه یافت نشد.</p>
+        <p role="status" className="text-subtle mt-3 text-xs">{t("no_available_slots")}</p>
       ) : null}
     </div>
   );
