@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 // Isolated component interaction tests. No server, real reservations, or external email calls.
 import React from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
