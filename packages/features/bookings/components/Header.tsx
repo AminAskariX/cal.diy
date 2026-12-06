@@ -9,6 +9,7 @@ import { useInitializeWeekStart } from "@calcom/features/bookings/hooks/useIniti
 import { WEBAPP_URL } from "@calcom/lib/constants";
 import { formatDateTime } from "@calcom/lib/dateTimeFormatter";
 import { useLocale } from "@calcom/lib/hooks/useLocale";
+import { formatPersianCivilRange, isPersianLocale } from "@calcom/lib/persianCalendar";
 import { BookerLayouts } from "@calcom/prisma/zod-utils";
 import { Button } from "@calcom/ui/components/button";
 import { ButtonGroup } from "@calcom/ui/components/buttonGroup";
@@ -101,6 +102,9 @@ export function Header({
   const formatMonthLabel = (date: Date) =>
     formatDateTime(date, { locale: i18n.language ?? "en", month: "short" });
   const FormattedSelectedDateRange = () => {
+    if (isPersianLocale(i18n.language)) {
+      return <h3 className="min-w-[150px] text-base font-semibold leading-4" dir="rtl">{formatPersianCivilRange(selectedDate.format("YYYY-MM-DD"), endDate.format("YYYY-MM-DD"))}</h3>;
+    }
     return (
       <h3 className="min-w-[150px] text-base font-semibold leading-4">
         {formatMonthLabel(selectedDate.toDate())} {selectedDate.format("D")}
@@ -123,7 +127,7 @@ export function Header({
             variant="icon"
             color="minimal"
             StartIcon="chevron-left"
-            aria-label="Previous Day"
+            aria-label={t("previous")}
             onClick={() => addToSelectedDate(layout === BookerLayouts.COLUMN_VIEW ? -nextSlots : -extraDays)}
           />
           <Button
@@ -131,7 +135,7 @@ export function Header({
             variant="icon"
             color="minimal"
             StartIcon="chevron-right"
-            aria-label="Next Day"
+            aria-label={t("next")}
             onClick={() => addToSelectedDate(layout === BookerLayouts.COLUMN_VIEW ? nextSlots : extraDays)}
           />
           {selectedDateMin3DaysDifference && (
