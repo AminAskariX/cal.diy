@@ -1,11 +1,14 @@
 "use client";
 
+import { useLocale } from "@calcom/lib/hooks/useLocale";
+import { formatPersianDate, isPersianLocale, localDateToCivil } from "@calcom/lib/persianCalendar";
 import classNames from "@calcom/ui/classNames";
 import * as Popover from "@radix-ui/react-popover";
 import { format, isBefore, isSameDay } from "date-fns";
 import { type HTMLAttributes, useMemo, useState } from "react";
 import { Button } from "../../button";
 import { Calendar } from "./Calendar";
+import { PersianRangeCalendar } from "./PersianRangeCalendar";
 import { calculateNewDateRange } from "./dateRangeLogic";
 
 type DatePickerWithRangeProps = {
@@ -21,6 +24,7 @@ type DatePickerWithRangeProps = {
   "data-testid"?: string;
   strictlyBottom?: boolean;
   allowPastDates?: boolean;
+  calendarSystem?: "gregorian" | "persian";
 };
 
 export function DatePickerWithRange({
@@ -37,7 +41,11 @@ export function DatePickerWithRange({
   "data-testid": testId,
   strictlyBottom,
   allowPastDates = false,
+  calendarSystem,
 }: HTMLAttributes<HTMLDivElement> & DatePickerWithRangeProps) {
+  const { i18n } = useLocale();
+  const persian = calendarSystem ? calendarSystem === "persian" : isPersianLocale(i18n.language);
+  const formatRangeDate = (date: Date) => persian ? formatPersianDate(localDateToCivil(date)) : format(date, "LLL dd, y");
   const [hoveredDate, setHoveredDate] = useState<Date | undefined>(undefined);
 
   function handleDayClick(date: Date) {
@@ -75,7 +83,19 @@ export function DatePickerWithRange({
     return { from: dates.startDate, to: hoveredDate };
   }, [dates.startDate, dates.endDate, hoveredDate]);
 
-  const calendar = (
+  const calendar = persian ? (
+    <PersianRangeCalendar
+      dates={dates}
+      fromDate={fromDate}
+      toDate={maxDate}
+      disabled={disabled}
+      onDayClick={handleDayClick}
+      onDayMouseEnter={handleDayMouseEnter}
+      onDayMouseLeave={handleDayMouseLeave}
+      hoverRange={hoverRangeModifier}
+      testId={testId}
+    />
+  ) : (
     <Calendar
       initialFocus
       fromDate={fromDate}
@@ -111,13 +131,13 @@ export function DatePickerWithRange({
             {dates?.startDate ? (
               dates?.endDate ? (
                 <>
-                  {format(dates.startDate, "LLL dd, y")} - {format(dates.endDate, "LLL dd, y")}
+                  {formatRangeDate(dates.startDate)} - {formatRangeDate(dates.endDate)}
                 </>
               ) : (
-                <>{format(dates.startDate, "LLL dd, y")} - End</>
+                <>{formatRangeDate(dates.startDate)} - {persian ? "پایان" : "End"}</>
               )
             ) : (
-              <span>Pick a date</span>
+              <span>{persian ? "انتخاب تاریخ" : "Pick a date"}</span>
             )}
           </Button>
         </Popover.Trigger>
