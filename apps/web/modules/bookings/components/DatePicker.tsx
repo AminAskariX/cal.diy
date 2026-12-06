@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { shallow } from "zustand/shallow";
 
 import type { Dayjs } from "@calcom/dayjs";
@@ -97,7 +97,12 @@ export const DatePicker = ({
   const slotsViewOnSmallScreen = useSlotsViewOnSmallScreen();
   const { timezone } = useBookerTime();
   const today = (timezone ? dayjs().tz(timezone) : dayjs()).format("YYYY-MM-DD");
-  const persianMode = isPersianLocale(i18n.language) && getQueryParam("cal.calendar") === "persian" &&
+  // Read the browser-only experiment flag after mount to keep SSR and hydration identical.
+  const [persianExperiment, setPersianExperiment] = useState(false);
+  useEffect(() => {
+    setPersianExperiment(getQueryParam("cal.calendar") === "persian");
+  }, []);
+  const persianMode = isPersianLocale(i18n.language) && persianExperiment &&
     ["month_view", "mobile"].includes(layout);
 
   useEffect(() => {
