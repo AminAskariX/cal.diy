@@ -5,7 +5,8 @@ import dayjs from "@calcom/dayjs";
 // TODO: Use browser locale, implement Intl in Dayjs maybe?
 import "@calcom/dayjs/locales";
 import { getEveryFreqFor } from "@calcom/lib/recurringStrings";
-import type { TimeFormat } from "@calcom/lib/timeFormat";
+import { TimeFormat } from "@calcom/lib/timeFormat";
+import { formatPersianMeetingRange, isPersianLocale } from "@calcom/lib/persianCalendar";
 import type { CalendarEvent, Person } from "@calcom/types/Calendar";
 import type { RecurringEvent } from "@calcom/types/Calendar";
 
@@ -14,12 +15,14 @@ import { Info } from "./Info";
 export function getRecurringWhen({
   recurringEvent,
   attendee,
+  translate,
 }: {
   recurringEvent?: RecurringEvent | null;
   attendee: Pick<Person, "language">;
+  translate?: TFunction;
 }) {
   if (recurringEvent) {
-    const t = attendee.language.translate;
+    const t = translate ?? attendee.language.translate;
     const rruleOptions = new RRule(recurringEvent).options;
     const recurringEventConfig: RecurringEvent = {
       freq: rruleOptions.freq,
@@ -50,11 +53,17 @@ export function WhenInfo(props: {
 
   const recurringInfo = getRecurringWhen({
     recurringEvent: props.calEvent.recurringEvent,
-    attendee: props.calEvent.attendees[0],
+    attendee: props.calEvent.attendees[0] ?? props.calEvent.organizer,
+    translate: t,
   });
 
+  const persian = isPersianLocale(locale);
+  const dateRange = persian
+    ? formatPersianMeetingRange(props.calEvent.startTime, props.calEvent.endTime, timeZone, timeFormat !== TimeFormat.TWENTY_FOUR_HOUR)
+    : `${getRecipientStart(`dddd, LL | ${timeFormat}`)} - ${getRecipientEnd(timeFormat)}`;
+
   return (
-    <div>
+    <div dir={persian ? "rtl" : undefined} lang={persian ? "fa" : undefined}>
       <Info
         label={`${t("when")} ${recurringInfo !== "" ? ` - ${recurringInfo}` : ""}`}
         lineThrough={
@@ -63,8 +72,8 @@ export function WhenInfo(props: {
         description={
           <span data-testid="when">
             {recurringEvent?.count ? `${t("starting")} ` : ""}
-            {getRecipientStart(`dddd, LL | ${timeFormat}`)} - {getRecipientEnd(timeFormat)}{" "}
-            <span style={{ color: "#4B5563" }}>({timeZone})</span>
+            {dateRange}{" "}
+            <span dir="ltr" style={{ color: "#4B5563" }}>({timeZone})</span>
           </span>
         }
         withSpacer
