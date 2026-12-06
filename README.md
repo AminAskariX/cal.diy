@@ -2,9 +2,10 @@
   <a href="https://github.com/calcom/cal.diy"><img width="220" src="https://user-images.githubusercontent.com/8019099/210054112-5955e812-a76e-4160-9ddd-58f2c72f1cce.png" alt="Cal.diy"></a>
 </p>
 
-<h1 align="center">Cal.diy فارسی</h1>
+<h1 align="center">📅 Cal.diy | نسخه فارسی</h1>
 <p align="center" dir="rtl"><strong>زمان خودت را مدیریت کن؛ قرارهای کاری را ساده‌تر هماهنگ کن.</strong></p>
-<p align="center"><code>Persian &amp; Solar Hijri Community Edition</code></p>
+<p align="center">Persian Edition (FA/RTL) — Open-source scheduling &amp; booking</p>
+<p align="center" dir="rtl">سامانه متن‌باز نوبت‌دهی و مدیریت جلسات با رابط فارسی و تقویم هجری شمسی (آزمایشی).</p>
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-6f42c1?style=flat-square" alt="MIT"></a>
@@ -15,14 +16,16 @@
   <a href="https://github.com/AminAskariX/cal.diy/stargazers"><img src="https://img.shields.io/github/stars/AminAskariX/cal.diy?style=flat-square" alt="Stars"></a>
 </p>
 
-<p align="center"><a href="README_EN.md">English / Upstream</a> · <a href="docs/fa/INSTALL.md">نصب و راه‌اندازی</a> · <a href="docs/fa/CONTRIBUTING.md">مشارکت</a> · <a href="docs/fa/ROADMAP.md">نقشه راه</a></p>
+<p align="center"><a href="#فارسی">فارسی</a> · <a href="README_EN.md">English</a> · <a href="https://github.com/calcom/cal.diy">پروژه اصلی</a> · <a href="docs/fa/INSTALL.md">نصب و راه‌اندازی</a> · <a href="docs/fa/CONTRIBUTING.md">مشارکت</a> · <a href="docs/fa/ROADMAP.md">نقشه راه</a></p>
 
 <div dir="rtl">
 
 > [!WARNING]
 > این شاخه، نسخه آزمایشی و مستقل جامعه فارسی‌زبان است؛ پوشش کلیدهای فارسی کامل شده است، اما بازبینی نگارشی بخش ماشینی و آزمون تقویم رزرو شمسی هنوز کامل نیست. Cal.diy اصلی نیز برای استفاده شخصی و غیرعملیاتی توصیه می‌شود. از این نسخه بدون ارزیابی امنیت و آزمون صحت رزرو در محیط عملیاتی استفاده نکنید.
 
-## 📌 درباره پروژه
+<a id="فارسی"></a>
+
+## 👋 معرفی
 
 Cal.diy یک سامانه متن‌باز و خودمیزبان برای زمان‌بندی جلسات و نوبت‌دهی است. به‌جای رفت‌وبرگشت‌های مکرر برای یافتن زمان مناسب، ساعات آزاد خود را مشخص کنید، پیوند رزرو را به اشتراک بگذارید و به دیگران امکان انتخاب زمان مناسب بدهید.
 
