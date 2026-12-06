@@ -5,13 +5,13 @@ import type { Dayjs } from "@calcom/dayjs";
 import dayjs from "@calcom/dayjs";
 import { useBookerStoreContext } from "@calcom/features/bookings/Booker/BookerStoreProvider";
 import { useBookerTime } from "@calcom/features/bookings/Booker/hooks/useBookerTime";
-import { getQueryParam } from "@calcom/features/bookings/Booker/utils/query-param";
+import { getQueryParam, removeQueryParam, updateQueryParam } from "@calcom/features/bookings/Booker/utils/query-param";
 import type { DatePickerClassNames } from "@calcom/features/bookings/Booker/types";
 import { DatePicker as DatePickerComponent } from "@calcom/features/calendars/components/DatePicker";
 import { useNonEmptyScheduleDays } from "@calcom/web/modules/schedules/hooks/useNonEmptyScheduleDays";
 import { weekdayToWeekIndex } from "@calcom/lib/dayjs";
 import { useLocale } from "@calcom/lib/hooks/useLocale";
-import { isPersianLocale, resolvePersianBookingMonth } from "@calcom/lib/persianCalendar";
+import { isCivilDate, isPersianLocale, resolvePersianBookingMonth } from "@calcom/lib/persianCalendar";
 import { PersianBookingCalendar } from "./PersianBookingCalendar";
 import type { User } from "@calcom/prisma/client";
 import type { PeriodData } from "@calcom/types/Event";
@@ -83,7 +83,8 @@ export const DatePicker = ({
   showNoAvailabilityDialog?: boolean;
   onDateChange?: () => void;
 }) => {
-  const { i18n } = useLocale();
+  const { i18n, t } = useLocale();
+  const canUpdateUrl = useBookerStoreContext((state) => !state.isPlatform || !!state.allowUpdatingUrlParams);
   const [month, selectedDate, layout, persianCalendarMonth] = useBookerStoreContext(
     (state) => [state.month, state.selectedDate, state.layout, state.persianCalendarMonth],
     shallow
@@ -102,8 +103,32 @@ export const DatePicker = ({
   useEffect(() => {
     setPersianExperiment(getQueryParam("cal.calendar") === "persian");
   }, []);
-  const persianMode = isPersianLocale(i18n.language) && persianExperiment === true &&
-    ["month_view", "mobile"].includes(layout);
+  const canChooseCalendar = isPersianLocale(i18n.language) && ["month_view", "mobile"].includes(layout);
+  const persianMode = canChooseCalendar && persianExperiment === true;
+  const toggleCalendar = (usePersian: boolean) => {
+    if (usePersian === persianExperiment) return;
+    if (canUpdateUrl) {
+      updateQueryParam("cal.calendar", usePersian ? "persian" : "gregorian");
+      removeQueryParam("cal.persianMonth");
+    }
+    if (usePersian) {
+      const anchor = isCivilDate(selectedDate) ? selectedDate : resolvePersianBookingMonth({ month, today });
+      setPersianCalendarMonth(anchor);
+    } else {
+      setPersianCalendarMonth(null, true);
+    }
+    setPersianExperiment(usePersian);
+  };
+  const calendarChoice = canChooseCalendar && (
+    <div role="group" aria-label="نوع تقویم" dir="rtl" className="mb-3 flex flex-wrap items-center gap-1 text-xs">
+      <button type="button" aria-pressed={persianMode} onClick={() => toggleCalendar(true)} className={`rounded-md border px-3 py-1.5 ${persianMode ? "border-default bg-emphasis text-emphasis" : "border-transparent text-subtle"}`}>
+        شمسی (آزمایشی)
+      </button>
+      <button type="button" aria-pressed={!persianMode} onClick={() => toggleCalendar(false)} className={`rounded-md border px-3 py-1.5 ${!persianMode ? "border-default bg-emphasis text-emphasis" : "border-transparent text-subtle"}`}>
+        میلادی / دوگانه
+      </button>
+    </div>
+  );
 
   useEffect(() => {
     if (persianExperiment === null) return;
@@ -135,7 +160,7 @@ export const DatePicker = ({
     onMonthChange,
     isLoading: isLoading ?? true,
   });
-  if (persianExperiment !== null && !persianMode) moveToNextMonthOnNoAvailability();
+  if ((!canChooseCalendar || persianExperiment !== null) && !persianMode) moveToNextMonthOnNoAvailability();
 
   // Determine if this is a compact sidebar view based on layout
   const isCompact = layout !== "month_view" && layout !== "mobile";
@@ -156,11 +181,16 @@ export const DatePicker = ({
       periodCountCalendarDays: event.data.periodCountCalendarDays,
     }),
   };
+  if (canChooseCalendar && persianExperiment === null) {
+    return <p role="status" className="text-subtle text-sm">{t("loading")}</p>;
+  }
   if (persianMode) {
     const anchor = persianCalendarMonth ?? resolvePersianBookingMonth({
       month, selectedDate, today, explicitAnchor: getQueryParam("cal.persianMonth"),
     });
     return (
+      <>
+      {calendarChoice}
       <PersianBookingCalendar
         anchor={anchor}
         today={today}
@@ -175,9 +205,12 @@ export const DatePicker = ({
           scrollToTimeSlots?.();
         }}
       />
+      </>
     );
   }
   return (
+    <>
+    {calendarChoice}
     <DatePickerComponent
       customClassNames={{
         datePickerTitle: classNames?.datePickerTitle,
@@ -215,5 +248,6 @@ export const DatePicker = ({
       isCompact={isCompact}
       showNoAvailabilityDialog={showNoAvailabilityDialog}
     />
+    </>
   );
 };
