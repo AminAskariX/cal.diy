@@ -1,0 +1,64 @@
+name: Persian integration validation
+
+on:
+  push:
+    branches: [feature/persian-jalali]
+    paths:
+      - ".github/workflows/persian-validation.yml"
+      - "packages/lib/persianCalendar.ts"
+      - "packages/features/calendars/lib/persianCalendar.test.ts"
+      - "packages/i18n/persian.test.ts"
+      - "packages/i18n/locales/fa/common.json"
+      - "apps/web/modules/bookings/components/**"
+      - "packages/ui/components/form/date-range-picker/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: persian-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  focused-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run isolated TypeScript and Vitest checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d)"
+          mkdir -p "$tmp/packages/features/calendars/lib" "$tmp/packages/lib" "$tmp/packages/i18n/locales"
+          cp packages/lib/persianCalendar.ts "$tmp/packages/lib/"
+          cp packages/features/calendars/lib/persianCalendar*.ts "$tmp/packages/features/calendars/lib/"
+          cp packages/i18n/persian.test.ts "$tmp/packages/i18n/"
+          cp -r packages/i18n/locales/{en,fa} "$tmp/packages/i18n/locales/"
+          cd "$tmp"
+          npm init -y >/dev/null
+          npm install --no-audit --no-fund vitest@3.2.4 typescript@5.9.3 @types/node@22
+          mkdir -p node_modules/@calcom
+          ln -s "$tmp/packages/lib" node_modules/@calcom/lib
+          node_modules/.bin/tsc --noEmit --strict --skipLibCheck --target ES2022 --module ESNext --moduleResolution bundler packages/lib/persianCalendar.ts
+          node_modules/.bin/vitest run packages/features/calendars/lib/persianCalendar.test.ts packages/i18n/persian.test.ts
+  repository-typecheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      HUSKY: "0"
+      NODE_OPTIONS: "--max-old-space-size=6144"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: corepack enable
+      - name: Install repository dependencies
+        run: yarn install --immutable
+      - name: Check repository types
+        run: yarn type-check:ci
