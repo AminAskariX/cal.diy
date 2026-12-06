@@ -62,6 +62,8 @@ const Day = ({
   emoji,
   customClassName,
   showMonthTooltip,
+  isCurrentDay,
+  showGregorianDay = true,
   isFirstDayOfNextMonth,
   ...props
 }: JSX.IntrinsicElements["button"] & {
@@ -74,6 +76,8 @@ const Day = ({
     dayActive?: string;
   };
   showMonthTooltip?: boolean;
+  isCurrentDay?: boolean;
+  showGregorianDay?: boolean;
   isFirstDayOfNextMonth?: boolean;
 }) => {
   const { t, i18n } = useLocale();
@@ -107,10 +111,10 @@ const Day = ({
       {!away && (persian ? (
         <span className="flex flex-col items-center leading-tight">
           <span>{formatPersianDay(isoDate)}</span>
-          <span dir="ltr" className="text-[9px] opacity-70">{date.date()}</span>
+          {showGregorianDay && <span dir="ltr" className="text-[9px] opacity-70">{date.date()}</span>}
         </span>
       ) : date.date())}
-      {date.isToday() && (
+      {(isCurrentDay ?? date.isToday()) && (
         <span
           className={classNames(
             "bg-brand-default absolute left-1/2 top-1/2 flex h-[5px] w-[5px] -translate-x-1/2 translate-y-[8px] items-center justify-center rounded-full align-middle sm:translate-y-[12px]",
