@@ -5,6 +5,9 @@ import {
   formatPersianDay,
   formatPersianMonthSpan,
   getPersianDateParts,
+  getPersianMonthGrid,
+  civilToLocalDate,
+  localDateToCivil,
   isPersianLocale,
 } from "./persianCalendar";
 
@@ -37,5 +40,26 @@ describe("Persian civil calendar", () => {
     expect(isPersianLocale("ar")).toBe(false);
     expect(isPersianLocale("en")).toBe(false);
     expect(isPersianLocale(undefined)).toBe(false);
+  });
+});
+
+describe("Solar Hijri month grid", () => {
+  it("uses the actual Persian month boundaries and Saturday-first padding", () => {
+    const grid = getPersianMonthGrid("2026-03-25");
+    expect(grid.dates).toHaveLength(31);
+    expect(grid.dates[0]).toBe("2026-03-21");
+    expect(grid.dates.at(-1)).toBe("2026-04-20");
+    expect(grid.padding).toBe(0);
+    expect(grid.previous).toBe("2026-03-20");
+    expect(grid.next).toBe("2026-04-21");
+  });
+  it("handles both 29-day and 30-day Esfand", () => {
+    expect(getPersianMonthGrid("2024-03-01").dates).toHaveLength(29);
+    expect(getPersianMonthGrid("2025-03-01").dates).toHaveLength(30);
+  });
+  it("round trips native date picker values as local civil dates", () => {
+    for (const iso of ["2024-03-20", "2024-03-31", "2024-10-27", "2025-03-21"]) {
+      expect(localDateToCivil(civilToLocalDate(iso))).toBe(iso);
+    }
   });
 });
