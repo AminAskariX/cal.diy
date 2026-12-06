@@ -98,14 +98,15 @@ export const DatePicker = ({
   const { timezone } = useBookerTime();
   const today = (timezone ? dayjs().tz(timezone) : dayjs()).format("YYYY-MM-DD");
   // Read the browser-only experiment flag after mount to keep SSR and hydration identical.
-  const [persianExperiment, setPersianExperiment] = useState(false);
+  const [persianExperiment, setPersianExperiment] = useState<boolean | null>(null);
   useEffect(() => {
     setPersianExperiment(getQueryParam("cal.calendar") === "persian");
   }, []);
-  const persianMode = isPersianLocale(i18n.language) && persianExperiment &&
+  const persianMode = isPersianLocale(i18n.language) && persianExperiment === true &&
     ["month_view", "mobile"].includes(layout);
 
   useEffect(() => {
+    if (persianExperiment === null) return;
     if (!persianMode) {
       if (persianCalendarMonth) setPersianCalendarMonth(null);
       return;
@@ -115,7 +116,7 @@ export const DatePicker = ({
         month, selectedDate, today, explicitAnchor: getQueryParam("cal.persianMonth"),
       }));
     }
-  }, [persianMode, persianCalendarMonth, month, selectedDate, today, setPersianCalendarMonth]);
+  }, [persianExperiment, persianMode, persianCalendarMonth, month, selectedDate, today, setPersianCalendarMonth]);
 
   const onMonthChange = (date: Dayjs) => {
     setMonth(date.format("YYYY-MM"));
@@ -134,7 +135,7 @@ export const DatePicker = ({
     onMonthChange,
     isLoading: isLoading ?? true,
   });
-  if (!persianMode) moveToNextMonthOnNoAvailability();
+  if (persianExperiment !== null && !persianMode) moveToNextMonthOnNoAvailability();
 
   // Determine if this is a compact sidebar view based on layout
   const isCompact = layout !== "month_view" && layout !== "mobile";
