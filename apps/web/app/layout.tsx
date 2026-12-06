@@ -2,6 +2,7 @@ import { getLocale } from "@calcom/features/auth/lib/getLocale";
 import { loadTranslations } from "@calcom/i18n/server";
 import { IconSprites } from "@calcom/ui/components/icon";
 import { buildLegacyRequest } from "@lib/buildLegacyCtx";
+import { persianFont } from "../lib/fonts/persian";
 import { dir } from "i18next";
 import { Inter } from "next/font/google";
 import localFont from "next/font/local";
@@ -106,7 +107,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
   return (
     <html
-      className="notranslate"
+      className={`notranslate ${persianFont.variable}`}
       translate="no"
       lang={locale}
       dir={direction}
