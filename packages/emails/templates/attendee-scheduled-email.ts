@@ -76,6 +76,7 @@ ${this.t(
 )}
 ${this.t(subtitle)}
 
+${isPersianLocale(this.getLocale()) ? this.getFormattedDate() : ""}
 ${getRichDescription(this.calEvent, this.t)}
 `.trim();
   }
@@ -103,7 +104,7 @@ ${getRichDescription(this.calEvent, this.t)}
   }
 
   public getFormattedDate() {
-    const inviteeTimeFormat = this.calEvent.organizer.timeFormat || TimeFormat.TWELVE_HOUR;
+    const inviteeTimeFormat = this.attendee.timeFormat || this.calEvent.organizer.timeFormat || TimeFormat.TWELVE_HOUR;
     if (isPersianLocale(this.getLocale())) {
       return formatPersianMeetingRange(
         this.calEvent.startTime, this.calEvent.endTime, this.getTimezone(),
