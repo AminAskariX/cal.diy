@@ -438,6 +438,8 @@ const BookerComponent = ({
                         event={event}
                         slots={schedule?.data?.slots}
                         isLoading={schedule.isPending}
+                        isScheduleError={schedule.isError}
+                        isPlaceholderData={schedule.isPlaceholderData}
                         scrollToTimeSlots={scrollToTimeSlots}
                         showNoAvailabilityDialog={showNoAvailabilityDialog}
                         onDateChange={() => {
@@ -475,6 +477,8 @@ const BookerComponent = ({
                 event={event}
                 slots={schedule?.data?.slots}
                 isLoading={schedule.isPending}
+                isScheduleError={schedule.isError}
+                isPlaceholderData={schedule.isPlaceholderData}
                 scrollToTimeSlots={scrollToTimeSlots}
                 showNoAvailabilityDialog={showNoAvailabilityDialog}
               />
