@@ -3,6 +3,7 @@ import { useState } from "react";
 import type { Dayjs } from "@calcom/dayjs";
 import dayjs from "@calcom/dayjs";
 import { useLocale } from "@calcom/lib/hooks/useLocale";
+import { formatPersianDate, isPersianLocale } from "@calcom/lib/persianCalendar";
 import { calculatePeriodLimits, isTimeViolatingFutureLimit } from "@calcom/lib/isOutOfBounds";
 import type { PeriodData } from "@calcom/types/Event";
 import { Button } from "@calcom/ui/components/button";
@@ -32,7 +33,7 @@ const useNoFutureAvailability = (browsingDate: Dayjs, periodData: PeriodData) =>
 
 // Creates message to use in dialog explaining lack of availability based on period type
 const useDescription = (noFutureAvailability: boolean, p: PeriodData) => {
-  const { t } = useLocale();
+  const { t, i18n } = useLocale();
 
   if (!noFutureAvailability) return "";
 
@@ -42,7 +43,10 @@ const useDescription = (noFutureAvailability: boolean, p: PeriodData) => {
   }
 
   if (p.periodType === "RANGE") {
-    return t("no_availability_range", { date: dayjs(p.periodEndDate).format("MMMM D YYYY") });
+    const date = dayjs(p.periodEndDate);
+    return t("no_availability_range", {
+      date: isPersianLocale(i18n.language) && date.isValid() ? formatPersianDate(date.format("YYYY-MM-DD")) : date.format("MMMM D YYYY"),
+    });
   }
 
   return "";
