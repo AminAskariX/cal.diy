@@ -1,6 +1,7 @@
 import dayjs from "@calcom/dayjs";
 import { formatPrice } from "@calcom/lib/currencyConversions";
 import { TimeFormat } from "@calcom/lib/timeFormat";
+import { formatPersianMeetingRange, isPersianLocale } from "@calcom/lib/persianCalendar";
 import type { CalendarEvent, Person } from "@calcom/types/Calendar";
 import type { TFunction } from "i18next";
 import {
@@ -43,7 +44,7 @@ export const BaseScheduledEmail = (
   const subject = t(props.subject || "confirmed_event_type_subject", {
     eventType: props.calEvent.type,
     name: props.calEvent.team?.name || props.calEvent.organizer.name,
-    date: `${getRecipientStart("h:mma")} - ${getRecipientEnd("h:mma")}, ${t(
+    date: isPersianLocale(locale) ? formatPersianMeetingRange(props.calEvent.startTime, props.calEvent.endTime, timeZone, timeFormat !== TimeFormat.TWENTY_FOUR_HOUR) : `${getRecipientStart("h:mma")} - ${getRecipientEnd("h:mma")}, ${t(
       getRecipientStart("dddd").toLowerCase()
     )}, ${t(getRecipientStart("MMMM").toLowerCase())} ${getRecipientStart("D, YYYY")}`,
     interpolation: { escapeValue: false },
@@ -63,6 +64,7 @@ export const BaseScheduledEmail = (
 
   return (
     <BaseEmailHtml
+      locale={locale}
       hideLogo={Boolean(props.calEvent.platformClientId) || Boolean(props.calEvent.hideBranding)}
       headerType={props.headerType || "checkCircle"}
       subject={props.subject || subject}
