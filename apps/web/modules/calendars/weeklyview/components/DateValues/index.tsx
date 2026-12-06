@@ -2,6 +2,7 @@ import React from "react";
 
 import dayjs from "@calcom/dayjs";
 import { useLocale } from "@calcom/lib/hooks/useLocale";
+import { formatPersianDate, formatPersianDay, isPersianLocale } from "@calcom/lib/persianCalendar";
 import classNames from "@calcom/ui/classNames";
 
 import { useCalendarStore } from "@calcom/features/calendars/weeklyview/state/store";
@@ -16,6 +17,7 @@ type Props = {
 
 export function DateValues({ showBorder, borderColor, days, containerNavRef }: Props) {
   const { i18n } = useLocale();
+  const persian = isPersianLocale(i18n.language);
   const timezone = useCalendarStore((state) => state.timezone);
   const showTimezone = useCalendarStore((state) => state.showTimezone ?? false);
 
@@ -63,14 +65,15 @@ export function DateValues({ showBorder, borderColor, days, containerNavRef }: P
             <button
               key={day.toString()}
               type="button"
+              aria-label={persian ? formatPersianDate(day.format("YYYY-MM-DD")) : undefined}
               className="flex flex-1 flex-col items-center pb-3 pt-2">
-              {day.format("dd")}{" "}
+              {persian ? formatDate(day) : day.format("dd")}{" "}
               <span
                 className={classNames(
                   "text-emphasis mt-1 flex h-8 w-8 items-center justify-center font-medium",
                   isToday && "bg-inverted text-inverted rounded-sm"
                 )}>
-                {day.format("D")}
+                {persian ? formatPersianDay(day.format("YYYY-MM-DD")) : day.format("D")}
               </span>
             </button>
           );
@@ -92,6 +95,7 @@ export function DateValues({ showBorder, borderColor, days, containerNavRef }: P
           return (
             <div
               key={day.toString()}
+              title={persian ? formatPersianDate(day.format("YYYY-MM-DD")) : undefined}
               className={classNames(
                 "flex flex-1 items-center justify-center py-3 text-xs font-medium uppercase",
                 isToday && "text-default"
@@ -103,7 +107,7 @@ export function DateValues({ showBorder, borderColor, days, containerNavRef }: P
                     "items-center justify-center p-1",
                     isToday && "bg-brand-default text-brand ml-1 rounded-md"
                   )}>
-                  {day.format("DD")}
+                  {persian ? formatPersianDay(day.format("YYYY-MM-DD")) : day.format("DD")}
                 </span>
               </span>
             </div>
