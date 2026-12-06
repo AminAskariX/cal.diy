@@ -11,6 +11,9 @@ on:
       - "packages/i18n/locales/fa/common.json"
       - "apps/web/modules/bookings/components/**"
       - "packages/ui/components/form/date-range-picker/**"
+      - "packages/emails/src/**"
+      - "packages/emails/templates/**"
+      - "scripts/persian-tests/**"
   workflow_dispatch:
 
 permissions:
@@ -39,16 +42,34 @@ jobs:
           cp packages/features/calendars/lib/persianCalendar*.ts "$tmp/packages/features/calendars/lib/"
           cp packages/i18n/persian.test.ts "$tmp/packages/i18n/"
           cp -r packages/i18n/locales/{en,fa} "$tmp/packages/i18n/locales/"
+          mkdir -p "$tmp/packages/ui/components/form/date-range-picker" "$tmp/apps/web/modules/bookings/components" "$tmp/scripts/persian-tests"
+          cp packages/ui/components/form/date-range-picker/PersianRangeCalendar.tsx "$tmp/packages/ui/components/form/date-range-picker/"
+          cp apps/web/modules/bookings/components/PersianBookingCalendar.tsx "$tmp/apps/web/modules/bookings/components/"
+          cp scripts/persian-tests/*.tsx "$tmp/scripts/persian-tests/"
           cd "$tmp"
           npm init -y >/dev/null
-          npm install --no-audit --no-fund vitest@3.2.4 typescript@5.9.3 @types/node@22
+          npm install --no-audit --no-fund vitest@3.2.4 typescript@5.9.3 @types/node@22 react@19 react-dom@19 @testing-library/react@16 jsdom@26 dayjs@1.11.13
           cat > vitest.config.mjs <<'EOF'
           import { defineConfig } from "vitest/config";
           import { fileURLToPath } from "node:url";
-          export default defineConfig({ resolve: { alias: { "@calcom/lib/persianCalendar": fileURLToPath(new URL("./packages/lib/persianCalendar.ts", import.meta.url)) } } });
+          const file = (path) => fileURLToPath(new URL(path, import.meta.url));
+          const mocks = file("./scripts/persian-tests/ui-mocks.tsx");
+          export default defineConfig({
+            esbuild: { jsx: "automatic" },
+            resolve: { alias: {
+              "@calcom/lib/persianCalendar": file("./packages/lib/persianCalendar.ts"),
+              "@calcom/lib/hooks/useLocale": mocks,
+              "@calcom/lib/weekday": mocks,
+              "@calcom/ui/classNames": mocks,
+              "@calcom/ui/components/button": mocks,
+              "@calcom/features/calendars/components/DatePicker": mocks,
+              "@calcom/dayjs": "dayjs",
+            }},
+            test: { environment: "jsdom" },
+          });
           EOF
           node_modules/.bin/tsc --noEmit --strict --skipLibCheck --target ES2022 --module ESNext --moduleResolution bundler packages/lib/persianCalendar.ts
-          node_modules/.bin/vitest run packages/features/calendars/lib/persianCalendar.test.ts packages/i18n/persian.test.ts
+          node_modules/.bin/vitest run packages/features/calendars/lib/persianCalendar.test.ts packages/i18n/persian.test.ts scripts/persian-tests/calendar-ui.test.tsx
   repository-typecheck:
     runs-on: ubuntu-latest
     timeout-minutes: 35
