@@ -7,7 +7,7 @@ const placeholders = (value: string) => (value.match(/\{\{[^{}]+\}\}|<\/?\d+>|\{
 
 describe("Persian translation pack", () => {
   it("only translates existing keys and preserves interpolation", () => {
-    expect(Object.keys(fa).length).toBeGreaterThanOrEqual(567);
+    expect(Object.keys(fa).length).toBeGreaterThanOrEqual(1004);
     for (const [key, value] of Object.entries(fa)) {
       expect(typeof en[key], key).toBe("string");
       expect(value.trim(), key).not.toBe("");
