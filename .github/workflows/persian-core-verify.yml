@@ -1,0 +1,35 @@
+name: Persian locale and civil-date verification
+on:
+  push:
+    branches: [maintenance/persian-core-verify]
+    paths: ['.github/workflows/persian-core-verify.yml']
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        tz: [UTC, Asia/Tehran, America/Los_Angeles, Europe/Amsterdam, Pacific/Auckland]
+    env:
+      TZ: ${{ matrix.tz }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run isolated existing tests with pinned Vitest
+        shell: bash
+        run: |
+          dir="$RUNNER_TEMP/persian-tests"
+          mkdir -p "$dir/packages/i18n/locales/en" "$dir/packages/i18n/locales/fa" "$dir/packages/lib"
+          cp packages/i18n/persian.test.ts "$dir/packages/i18n/"
+          cp packages/i18n/locales/en/common.json "$dir/packages/i18n/locales/en/"
+          cp packages/i18n/locales/fa/common.json "$dir/packages/i18n/locales/fa/"
+          cp packages/lib/persianCalendar{,.test}.ts "$dir/packages/lib/"
+          cd "$dir"
+          npm init -y >/dev/null
+          npm install --no-audit --no-fund vitest@4.1.8
+          npx --no-install vitest run packages/i18n/persian.test.ts packages/lib/persianCalendar.test.ts
